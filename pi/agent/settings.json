@@ -52,14 +52,12 @@
   },
   "enabledModels": [
     "cliproxyapi/claude-opus-5-5",
-    "cliproxyapi/claude-fable-5-1",
+    "cliproxyapi/claude-fable-5-2",
     "opencode-go/deepseek-v4.1-flash",
-    "cliproxyapi/gpt-6.1-sol",
+    "cliproxyapi/gpt-6.2-sol",
     "cliproxyapi/gpt-5.6-luna",
-    "cliproxyapi/gpt-6-astra",
-    "opencode-go/gpt-6-luna",
-    "cliproxyapi/thorpe/qwen3.6-35b-a3b",
-    "cliproxyapi/thorpe/qwen3.8-27b"
+    "cliproxyapi/gpt-6.2-astra",
+    "opencode-go/gpt-6-luna"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.13",
