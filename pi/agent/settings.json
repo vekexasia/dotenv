@@ -1,36 +1,41 @@
 {
-  "lastChangelogVersion": "1.1.0",
+  "lastChangelogVersion": "1.9.0",
   "defaultProvider": "cliproxyapi",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "medium",
   "theme": "dark",
-  "extensions": [
-    "/home/andrea/git/personale/dott/pi-extension/dott-bridge.ts"
-  ],
+  "extensions": [],
   "packages": [
     "git:github.com/vekexasia/chrome-cdp-skill@feat/cdp-ws-url",
-    "npm:pi-btw",
     "git:github.com/vekexasia/pi-codex-image@fix-codex-image-generation-output",
     "npm:pi-vim",
     "npm:pi-markdown-preview",
     "npm:@narumitw/pi-goal",
     "packages/pi-omplike-advisor",
-    "/home/andrea/git/personale/pi-workflows",
+    {
+      "source": "/home/andrea/git/personale/pi-workflows",
+      "extensions": [
+        "-packages/core/subagents/index.ts"
+      ]
+    },
     "/home/andrea/git/personale/pi-workflows/packages/extensions/herdr",
     "/home/andrea/git/personale/pi-ext-roles",
     "git:github.com/gotgenes/pi-anthropic-auth",
     "npm:@sting8k/pi-vcc",
-    "packages/pi-tool-renderer",
     {
       "source": "npm:@router-for-me/pi-cliproxyapi-provider",
       "extensions": [
         "-extensions/tps.ts"
       ]
-    }
+    },
+    "git:github.com/johnlindquist/pi-emphasis",
+    "npm:@vanillagreen/pi-tool-renderer@2.0.16"
   ],
-  "hideThinkingBlock": false,
-  "showCacheMissNotices": true,
+  "hideThinkingBlock": true,
   "tuiMode": "regular",
+  "terminal": {
+    "images": "kitty"
+  },
   "compaction": {
     "enabled": true
   },
@@ -52,7 +57,21 @@
     "cliproxyapi/gpt-6.1-sol",
     "cliproxyapi/gpt-5.6-luna",
     "cliproxyapi/gpt-6-astra",
-    "opencode-go/gpt-6-luna"
+    "opencode-go/gpt-6-luna",
+    "cliproxyapi/thorpe/qwen3.6-35b-a3b",
+    "cliproxyapi/thorpe/qwen3.8-27b"
   ],
-  "deviceId": "03e0217a-77f8-40a5-a131-e37c6dfab74b"
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.13",
+    "{\"source\":\"/home/andrea/git/personale/pi-workflows\",\"scope\":\"user\"}": "6.4.0",
+    "{\"source\":\"git:github.com/gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.7.0",
+    "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1",
+    "{\"source\":\"packages/pi-tool-renderer\",\"scope\":\"user\"}": "2.0.2"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }

@@ -2,5 +2,6 @@
   "extensionSettings": {
     "herdr": { "enableFullyInspectableMode": false },
     "trajectory": { "port": 8190 }
-  }
+  },
+  "retention": { "olderThanDays": 7 }
 }

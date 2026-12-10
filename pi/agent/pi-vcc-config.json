@@ -5,5 +5,6 @@
   "continueAfterThresholdCompact": true,
   "skipForProviders": [],
   "skipCustomTypes": [],
-  "trackCommands": []
+  "trackCommands": [],
+  "summarizeBranches": true
 }

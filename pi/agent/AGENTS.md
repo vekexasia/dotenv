@@ -48,3 +48,7 @@ When creating temp files in /tmp folder make sure to clear them out if they have
 Also:
 - Prefer spawning herdr pane/tab for long-running interactive commands that need to survive context switches.
 - Name sessions clearly, capture logs, and inspect output instead of polling/sleeping.
+- When asked to spawn a subsession/agent with hc: start it as my child with
+  `hc run --bg --name <name> -- bash -lc "exec pi"` and no `herdr.*` labels (no tab, no pane),
+  unless the user asks for a tab or pane. Give it a task that reports progress with
+  `hc send $HC_TERMINAL_ID`. The user inspects it with `hc read`/`hc attach`.

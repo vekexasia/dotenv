@@ -1,14 +1,14 @@
 {
   "modelAliases": {
-    "reviewer-model": "cliproxyapi/claude-opus-5-5:high",
+    "reviewer-model": "cliproxyapi/gpt-6.2-sol:medium",
     "cheap-model-ant": "cliproxyapi/claude-sonnet-5-5:medium",
     "cheap-model-oai": "cliproxyapi/gpt-5.6-luna:high",
     "cheap-model": "cheap-model-ant",
-    "scout-model": "cheap-model-ant",
-    "tests-expert": "cheap-model-oai",
-    "developer-model": "cheap-model-ant",
+    "scout-model": "cliproxyapi/claude-haiku-5-5:high",
+    "tests-expert": "cheap-model-ant",
+    "developer-model": "cliproxyapi/claude-opus-5-5:medium",
     "oracle-model": "reviewer-model",
-    "researcher-model": "cheap-model-oai:xhigh"
+    "researcher-model": "cheap-model-ant"
   },
   "skills": ["!*", "image-generation"],
   "extensions": [
@@ -18,6 +18,10 @@
     "**/@sting8k/pi-vcc/**",
     "**/pi-omplike-advisor/**",
     "**/pi-cliproxyapi-provider/extensions/index.ts",
-    "**/pi-ext-roles/**"
+    "**/pi-ext-roles/**",
+    "**/openworld/.pi/extensions/ow-retail.ts",
+    "**/openworld/.pi/extensions/gpu-run.ts",
+    "**/pi-ghidra/extensions/index.ts",
+    "**/openworld/.pi/ghidra-cache.ts"
   ]
 }

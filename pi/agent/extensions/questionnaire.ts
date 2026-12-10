@@ -2,23 +2,15 @@
  * Questionnaire Tool - Unified tool for asking single or multiple questions
  *
  * Installed from pi example extension.
- * Single question: simple options list
- * Multiple questions: tab bar navigation between questions
+ * Asks each question in turn with pi's built-in select/input dialogs, which report
+ * OSC 7501 `blocked` to the terminal (herdr-core) while they wait.
  */
 
 import type {
   ExtensionAPI,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import {
-  Editor,
-  type EditorTheme,
-  Key,
-  matchesKey,
-  Text,
-  truncateToWidth,
-  wrapTextWithAnsi,
-} from "@earendil-works/pi-tui";
+import { Text, truncateToWidth } from "@earendil-works/pi-tui";
 import { Type } from "@sinclair/typebox";
 
 interface QuestionOption {
@@ -26,8 +18,6 @@ interface QuestionOption {
   label: string;
   description?: string;
 }
-
-type RenderOption = QuestionOption & { isOther?: boolean };
 
 interface Question {
   id: string;
@@ -99,7 +89,7 @@ function errorResult(
 }
 
 export async function runQuestionnaire(
-  pi: ExtensionAPI,
+  _pi: ExtensionAPI,
   ctx: ExtensionContext,
   params: {
     questions: Array<{
@@ -130,304 +120,33 @@ export async function runQuestionnaire(
     allowOther: q.allowOther !== false,
   }));
 
-  const isMulti = questions.length > 1;
-  const totalTabs = questions.length + 1;
-
-  pi.events.emit("herdr:blocked", { active: true, label: "Questionnaire" });
-  let result: QuestionnaireResult;
-  try {
-    result = await ctx.ui.custom<QuestionnaireResult>(
-      (tui, theme, _kb, done) => {
-        let currentTab = 0;
-        let optionIndex = 0;
-        let inputMode = false;
-        let inputQuestionId: string | null = null;
-        let cachedLines: string[] | undefined;
-        let cachedWidth: number | undefined;
-        const answers = new Map<string, Answer>();
-
-        const editorTheme: EditorTheme = {
-          borderColor: (s) => theme.fg("accent", s),
-          selectList: {
-            selectedPrefix: (t) => theme.fg("accent", t),
-            selectedText: (t) => theme.fg("accent", t),
-            description: (t) => theme.fg("muted", t),
-            scrollInfo: (t) => theme.fg("dim", t),
-            noMatch: (t) => theme.fg("warning", t),
-          },
-        };
-        const editor = new Editor(tui, editorTheme);
-
-        function refresh() {
-          cachedLines = undefined;
-          cachedWidth = undefined;
-          tui.requestRender();
-        }
-
-        function submit(cancelled: boolean) {
-          done({ questions, answers: Array.from(answers.values()), cancelled });
-        }
-
-        function currentQuestion(): Question | undefined {
-          return questions[currentTab];
-        }
-
-        function currentOptions(): RenderOption[] {
-          const q = currentQuestion();
-          if (!q) return [];
-          const opts: RenderOption[] = [...q.options];
-          if (q.allowOther) {
-            opts.push({
-              value: "__other__",
-              label: "Type something.",
-              isOther: true,
-            });
-          }
-          return opts;
-        }
-
-        function allAnswered(): boolean {
-          return questions.every((q) => answers.has(q.id));
-        }
-
-        function advanceAfterAnswer() {
-          if (!isMulti) {
-            submit(false);
-            return;
-          }
-          if (currentTab < questions.length - 1) {
-            currentTab++;
-          } else {
-            currentTab = questions.length;
-          }
-          optionIndex = 0;
-          refresh();
-        }
-
-        function saveAnswer(
-          questionId: string,
-          value: string,
-          label: string,
-          wasCustom: boolean,
-          index?: number,
-        ) {
-          answers.set(questionId, {
-            id: questionId,
-            value,
-            label,
-            wasCustom,
-            index,
-          });
-        }
-
-        editor.onSubmit = (value) => {
-          if (!inputQuestionId) return;
-          const trimmed = value.trim() || "(no response)";
-          saveAnswer(inputQuestionId, trimmed, trimmed, true);
-          inputMode = false;
-          inputQuestionId = null;
-          editor.setText("");
-          advanceAfterAnswer();
-        };
-
-        function handleInput(data: string) {
-          if (inputMode) {
-            if (matchesKey(data, Key.escape)) {
-              inputMode = false;
-              inputQuestionId = null;
-              editor.setText("");
-              refresh();
-              return;
-            }
-            editor.handleInput(data);
-            refresh();
-            return;
-          }
-
-          const q = currentQuestion();
-          const opts = currentOptions();
-
-          if (isMulti) {
-            if (matchesKey(data, Key.tab) || matchesKey(data, Key.right)) {
-              currentTab = (currentTab + 1) % totalTabs;
-              optionIndex = 0;
-              refresh();
-              return;
-            }
-            if (
-              matchesKey(data, Key.shift("tab")) ||
-              matchesKey(data, Key.left)
-            ) {
-              currentTab = (currentTab - 1 + totalTabs) % totalTabs;
-              optionIndex = 0;
-              refresh();
-              return;
-            }
-          }
-
-          if (currentTab === questions.length) {
-            if (matchesKey(data, Key.enter) && allAnswered()) {
-              submit(false);
-            } else if (matchesKey(data, Key.escape)) {
-              submit(true);
-            }
-            return;
-          }
-
-          if (matchesKey(data, Key.up)) {
-            optionIndex = Math.max(0, optionIndex - 1);
-            refresh();
-            return;
-          }
-          if (matchesKey(data, Key.down)) {
-            optionIndex = Math.min(opts.length - 1, optionIndex + 1);
-            refresh();
-            return;
-          }
-
-          if (matchesKey(data, Key.enter) && q) {
-            const opt = opts[optionIndex];
-            if (opt.isOther) {
-              inputMode = true;
-              inputQuestionId = q.id;
-              editor.setText("");
-              refresh();
-              return;
-            }
-            saveAnswer(q.id, opt.value, opt.label, false, optionIndex + 1);
-            advanceAfterAnswer();
-            return;
-          }
-
-          if (matchesKey(data, Key.escape)) {
-            submit(true);
-          }
-        }
-
-        function render(width: number): string[] {
-          if (cachedLines && cachedWidth === width) return cachedLines;
-
-          const lines: string[] = [];
-          const q = currentQuestion();
-          const opts = currentOptions();
-          const add = (s: string) => lines.push(...wrapTextWithAnsi(s, width));
-
-          add(theme.fg("accent", "─".repeat(width)));
-
-          if (isMulti) {
-            const tabs: string[] = ["← "];
-            for (let i = 0; i < questions.length; i++) {
-              const isActive = i === currentTab;
-              const isAnswered = answers.has(questions[i].id);
-              const lbl = questions[i].label;
-              const box = isAnswered ? "■" : "□";
-              const color = isAnswered ? "success" : "muted";
-              const text = ` ${box} ${lbl} `;
-              const styled = isActive
-                ? theme.bg("selectedBg", theme.fg("text", text))
-                : theme.fg(color, text);
-              tabs.push(`${styled} `);
-            }
-            const canSubmit = allAnswered();
-            const isSubmitTab = currentTab === questions.length;
-            const submitText = " ✓ Submit ";
-            const submitStyled = isSubmitTab
-              ? theme.bg("selectedBg", theme.fg("text", submitText))
-              : theme.fg(canSubmit ? "success" : "dim", submitText);
-            tabs.push(`${submitStyled} →`);
-            add(` ${tabs.join("")}`);
-            lines.push("");
-          }
-
-          function renderOptions() {
-            for (let i = 0; i < opts.length; i++) {
-              const opt = opts[i];
-              const selected = i === optionIndex;
-              const isOther = opt.isOther === true;
-              const prefix = selected ? theme.fg("accent", "> ") : "  ";
-              const color = selected ? "accent" : "text";
-              if (isOther && inputMode) {
-                add(prefix + theme.fg("accent", `${i + 1}. ${opt.label} ✎`));
-              } else {
-                add(prefix + theme.fg(color, `${i + 1}. ${opt.label}`));
-              }
-              if (opt.description) {
-                add(`     ${theme.fg("muted", opt.description)}`);
-              }
-            }
-          }
-
-          if (inputMode && q) {
-            add(theme.fg("text", ` ${q.prompt}`));
-            if (q.recommendation) {
-              add(theme.fg("muted", ` Recommendation: ${q.recommendation}`));
-            }
-            lines.push("");
-            renderOptions();
-            lines.push("");
-            add(theme.fg("muted", " Your answer:"));
-            for (const line of editor.render(width - 2)) {
-              add(` ${line}`);
-            }
-            lines.push("");
-            add(theme.fg("dim", " Enter to submit • Esc to cancel"));
-          } else if (currentTab === questions.length) {
-            add(theme.fg("accent", theme.bold(" Ready to submit")));
-            lines.push("");
-            for (const question of questions) {
-              const answer = answers.get(question.id);
-              if (answer) {
-                const prefix = answer.wasCustom ? "(wrote) " : "";
-                add(
-                  `${theme.fg("muted", ` ${question.label}: `)}${theme.fg("text", prefix + answer.label)}`,
-                );
-              }
-            }
-            lines.push("");
-            if (allAnswered()) {
-              add(theme.fg("success", " Press Enter to submit"));
-            } else {
-              const missing = questions
-                .filter((question) => !answers.has(question.id))
-                .map((question) => question.label)
-                .join(", ");
-              add(theme.fg("warning", ` Unanswered: ${missing}`));
-            }
-          } else if (q) {
-            add(theme.fg("text", ` ${q.prompt}`));
-            if (q.recommendation) {
-              add(theme.fg("muted", ` Recommendation: ${q.recommendation}`));
-            }
-            lines.push("");
-            renderOptions();
-          }
-
-          lines.push("");
-          if (!inputMode) {
-            const help = isMulti
-              ? " Tab/←→ navigate • ↑↓ select • Enter confirm • Esc cancel"
-              : " ↑↓ navigate • Enter select • Esc cancel";
-            add(theme.fg("dim", help));
-          }
-          add(theme.fg("accent", "─".repeat(width)));
-
-          cachedLines = lines;
-          cachedWidth = width;
-          return lines;
-        }
-
-        return {
-          render,
-          invalidate: () => {
-            cachedLines = undefined;
-            cachedWidth = undefined;
-          },
-          handleInput,
-        };
-      },
+  // NOTE: built-in select/input dialogs report OSC 7501 `blocked` to the terminal; ctx.ui.custom does not.
+  const result: QuestionnaireResult = { questions, answers: [], cancelled: false };
+  for (const [n, q] of questions.entries()) {
+    const header = questions.length > 1 ? `[${n + 1}/${questions.length}] ${q.label}: ` : "";
+    const title = `${header}${q.prompt}${q.recommendation ? `\nRecommendation: ${q.recommendation}` : ""}`;
+    const choices = q.options.map(
+      (opt, i) => `${i + 1}. ${opt.label}${opt.description ? ` - ${opt.description}` : ""}`,
     );
-  } finally {
-    pi.events.emit("herdr:blocked", { active: false });
+    if (q.allowOther) choices.push(`${choices.length + 1}. Type something.`);
+    const picked = await ctx.ui.select(title, choices);
+    const index = picked === undefined ? -1 : choices.indexOf(picked);
+    if (index < 0) {
+      result.cancelled = true;
+      break;
+    }
+    const opt = q.options[index];
+    if (opt) {
+      result.answers.push({ id: q.id, value: opt.value, label: opt.label, wasCustom: false, index: index + 1 });
+      continue;
+    }
+    const text = await ctx.ui.input(title);
+    if (text === undefined) {
+      result.cancelled = true;
+      break;
+    }
+    const trimmed = text.trim() || "(no response)";
+    result.answers.push({ id: q.id, value: trimmed, label: trimmed, wasCustom: true });
   }
 
   if (result.cancelled) {
@@ -458,7 +177,7 @@ export default function questionnaire(pi: ExtensionAPI) {
     name: "questionnaire",
     label: "Questionnaire",
     description:
-      "Ask the user one or more questions. Use for clarifying requirements, getting preferences, or confirming decisions. For single questions, shows a simple option list. For multiple questions, shows a tab-based interface.",
+      "Ask the user one or more questions. Use for clarifying requirements, getting preferences, or confirming decisions. Each question is shown in turn as an option list.",
     parameters: QuestionnaireParams,
 
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {

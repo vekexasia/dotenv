@@ -2,6 +2,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import * as os from "node:os";
 
 import type { AssistantMessage, ToolResultMessage } from "@earendil-works/pi-ai";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -48,7 +49,7 @@ const DEBUG = !!process.env.ADVISOR_DEBUG;
 const dbg = (...a: unknown[]) => {
 	if (DEBUG) console.error("[advisor]", ...a);
 };
-const REVIEW_LOG_PATH = "/tmp/pi-omplike-advisor-reviews.jsonl";
+const REVIEW_LOG_PATH = path.join(os.tmpdir(), "pi-omplike-advisor-reviews.jsonl");
 const BLOCK_BASE_MS = 15_000;
 const BLOCK_CAP_MS = 120_000;
 
