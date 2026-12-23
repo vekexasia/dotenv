@@ -1,7 +1,7 @@
 {
-  "lastChangelogVersion": "1.9.0",
+  "lastChangelogVersion": "1.10.0",
   "defaultProvider": "cliproxyapi",
-  "defaultModel": "claude-opus-5-5",
+  "defaultModel": "claude-opus-5-6",
   "defaultThinkingLevel": "medium",
   "theme": "dark",
   "extensions": [],
@@ -31,7 +31,7 @@
     "git:github.com/johnlindquist/pi-emphasis",
     "npm:@vanillagreen/pi-tool-renderer@2.0.16"
   ],
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "tuiMode": "regular",
   "terminal": {
     "images": "kitty"
@@ -57,12 +57,14 @@
     "cliproxyapi/gpt-6.2-sol",
     "cliproxyapi/gpt-5.6-luna",
     "cliproxyapi/gpt-6.2-astra",
-    "opencode-go/gpt-6-luna"
+    "cliproxyapi/gpt-6.3-astra",
+    "opencode-go/gpt-6-luna",
+    "cliproxyapi/claude-opus-5-6"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.13",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.58.3",
     "{\"source\":\"/home/andrea/git/personale/pi-workflows\",\"scope\":\"user\"}": "6.4.0",
-    "{\"source\":\"git:github.com/gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.7.0",
+    "{\"source\":\"git:github.com/gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
     "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1",
     "{\"source\":\"packages/pi-tool-renderer\",\"scope\":\"user\"}": "2.0.2"
   },

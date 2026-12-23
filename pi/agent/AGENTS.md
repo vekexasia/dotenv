@@ -4,6 +4,7 @@
 - If asked to review, check, diagnose, assess, or judge, report findings only. Do not edit or perform other state changing actions unless asked to.
 - Ask clarifying questions for blockers or incompatible choices.
 - If something can be tested by launching temp servers or using browser then do it instead of asking user to do it.
+- When using Chrome CDP make sure to reuse the same connection as long as possible.
 
 ## Output and Style
 
@@ -35,18 +36,13 @@
 
 ## Workflow and agents
 
-For complex work use the workflow tool. You should pick the proper agent per task unless specified. Check model aliases.
-Do not use other models unless requested by the user.
-
-Prefer an existing workflow function when it matches the task; When uncertain open the script with `~/.pi/agent/bin/open-nvim.sh <path>` for operator review. Never alter operator edits. 
-
 When using workflow, unless specified, launch it in foreground and without any kind of budget limits.
 
 When creating temp files in /tmp folder make sure to clear them out if they have served their purpose and are no longer needed.
 
 ## Other preferences
 Also:
-- Prefer spawning herdr pane/tab for long-running interactive commands that need to survive context switches.
+- Prefer spawning herdr-core subsessions attached to yourself as parent for long-running interactive commands that need to survive context switches.
 - Name sessions clearly, capture logs, and inspect output instead of polling/sleeping.
 - When asked to spawn a subsession/agent with hc: start it as my child with
   `hc run --bg --name <name> -- bash -lc "exec pi"` and no `herdr.*` labels (no tab, no pane),
