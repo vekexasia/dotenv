@@ -4,7 +4,6 @@
   "defaultModel": "claude-opus-5-6",
   "defaultThinkingLevel": "medium",
   "theme": "dark",
-  "extensions": [],
   "packages": [
     "git:github.com/vekexasia/chrome-cdp-skill@feat/cdp-ws-url",
     "git:github.com/vekexasia/pi-codex-image@fix-codex-image-generation-output",
@@ -15,10 +14,11 @@
     {
       "source": "/home/andrea/git/personale/pi-workflows",
       "extensions": [
-        "-packages/core/subagents/index.ts"
+        "-packages/core/subagents/index.ts",
+        "-packages/core/trajectory/index.ts"
       ]
     },
-    "/home/andrea/git/personale/pi-workflows/packages/extensions/herdr",
+    "/home/andrea/git/personale/pi-workflows-classify/packages/extensions/classify",
     "/home/andrea/git/personale/pi-ext-roles",
     "git:github.com/gotgenes/pi-anthropic-auth",
     "npm:@sting8k/pi-vcc",
@@ -32,7 +32,7 @@
     "npm:@vanillagreen/pi-tool-renderer@2.0.16"
   ],
   "hideThinkingBlock": false,
-  "tuiMode": "regular",
+  "tuiMode": "fullscreen",
   "terminal": {
     "images": "kitty"
   },
@@ -73,5 +73,6 @@
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
-  }
+  },
+  "steeringMode": "all"
 }
