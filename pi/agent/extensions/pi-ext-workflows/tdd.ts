@@ -1,9 +1,9 @@
 import { Type } from "typebox";
 import {
   defineWorkflowFunction,
-  registerWorkflowExtension,
   type WorkflowExtension,
-} from "pi-extensible-workflows";
+} from "pi-extensible-workflows/types";
+import { registerWorkflowExtension } from "pi-extensible-workflows/registry";
 
 export const tddDev = defineWorkflowFunction({
   description:

@@ -1,11 +1,11 @@
 import { Type, type Static } from "typebox";
 import {
   defineWorkflowFunction,
-  registerWorkflowExtension,
   type ShellResult,
   type WorkflowExtension,
   type WorkflowFunctionContext,
-} from "pi-extensible-workflows";
+} from "pi-extensible-workflows/types";
+import { registerWorkflowExtension } from "pi-extensible-workflows/registry";
 
 export const fetchIssueDetails = defineWorkflowFunction({
   description: "Fetch issue titles, content, and comments by issue number",

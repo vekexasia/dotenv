@@ -26,7 +26,7 @@ let workflowIntegrationRegistered = false;
 
 function loadWorkflowCore(): WorkflowCore | undefined {
 	try {
-		return createRequire(import.meta.url)("pi-extensible-workflows") as WorkflowCore;
+		return createRequire(import.meta.url)("pi-extensible-workflows/registry") as WorkflowCore;
 	} catch {
 		return undefined;
 	}
